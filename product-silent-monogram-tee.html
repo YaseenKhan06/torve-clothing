@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TORVÉ MAISON</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    html,
+    body {
+      background: black;
+      overflow-x: hidden;
+      font-family: Arial, sans-serif;
+      width: 100%;
+      max-width: 100%;
+      position: relative;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      cursor: default;
+    }
+
+    a,
+    button {
+      cursor: pointer;
+    }
+
+    input {
+      user-select: text;
+      cursor: text;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        font-size: 14px;
+      }
+    }
+
+
+    /* Toast Notification - Top Slide */
+    .toast {
+      position: fixed;
+      top: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.95);
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      color: #D4AF37;
+      padding: 1rem 2rem;
+      border-radius: 0.5rem;
+      font-size: 0.875rem;
+      animation: slideDownIn 0.4s ease;
+      z-index: 1000;
+      letter-spacing: 0.1em;
+    }
+
+    @keyframes slideDownIn {
+      from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(-20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+    }
+
+    @keyframes slideDownOut {
+      to {
+        opacity: 0;
+        transform: translateX(-50%) translateY(-20px);
+      }
+    }
+
+    /* Shopping Bag Badge */
+    .bag-badge {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: #D4AF37;
+      color: black;
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: bold;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .bag-badge.active {
+      opacity: 1;
+      visibility: visible;
+      animation: pulse 0.6s ease;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.2);
+      }
+    }
+
+    .bag-icon-container {
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .bag-icon-container:hover {
+      transform: scale(1.05);
+    }
+
+    /* Cart Overlay */
+    .cart-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+      z-index: 99;
+    }
+
+    .cart-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* Cart Sidebar */
+    .cart-sidebar {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 100%;
+      max-width: 450px;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.98);
+      border-left: 1px solid rgba(212, 175, 55, 0.2);
+      overflow-y: auto;
+      transform: translateX(100%);
+      transition: transform 0.4s ease;
+      z-index: 101;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cart-sidebar.active {
+      transform: translateX(0);
+    }
+
+    /* Size Selection Modal */
+    .size-modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 500;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .size-modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .size-modal {
+      background: rgba(0, 0, 0, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 2rem;
+      border-radius: 0.5rem;
+      max-width: 400px;
+      width: 90%;
+      animation: scaleIn 0.3s ease;
+    }
+
+    @keyframes scaleIn {
+      from {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .size-options {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+
+    .size-option {
+      padding: 0.75rem;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      background: transparent;
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border-radius: 0.25rem;
+    }
+
+    .size-option:hover {
+      border-color: rgba(212, 175, 55, 0.5);
+    }
+
+    .size-option.selected {
+      border-color: #D4AF37;
+      background: rgba(212, 175, 55, 0.1);
+    }
+
+    /* Checkout Page */
+    .checkout-container {
+      display: none;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .checkout-container.active {
+      display: flex;
+    }
+
+    .checkout-header {
+      padding: 1.5rem;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .checkout-header h2 {
+      font-size: 1.25rem;
+      font-weight: 300;
+      letter-spacing: 0.2em;
+    }
+
+    .checkout-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.875rem;
+      margin-bottom: 0.5rem;
+      color: #D4AF37;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 0.75rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: white;
+      border-radius: 0.25rem;
+      font-size: 0.875rem;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: rgba(212, 175, 55, 0.5);
+      background: rgba(212, 175, 55, 0.05);
+    }
+
+    .form-group select option {
+      background: #1a1a1a;
+      color: white;
+    }
+
+    .payment-options {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+
+    .payment-option {
+      display: flex;
+      align-items: center;
+      padding: 1rem;
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 0.25rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .payment-option:hover {
+      border-color: rgba(212, 175, 55, 0.3);
+    }
+
+    .payment-option.selected {
+      border-color: #D4AF37;
+      background: rgba(212, 175, 55, 0.1);
+    }
+
+    .payment-option input[type="radio"] {
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+      margin-right: 1rem;
+      accent-color: #D4AF37;
+    }
+
+    .payment-option label {
+      flex: 1;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .payment-details {
+      display: none;
+      margin-top: 1rem;
+      padding: 1rem;
+      background: rgba(212, 175, 55, 0.05);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      border-radius: 0.25rem;
+    }
+
+    .payment-details.active {
+      display: block;
+    }
+
+    /* Order Summary */
+    .order-summary {
+      padding: 1rem;
+      background: rgba(212, 175, 55, 0.05);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      border-radius: 0.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .summary-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+      font-size: 0.875rem;
+    }
+
+    .summary-item.total {
+      border-top: 1px solid rgba(212, 175, 55, 0.2);
+      padding-top: 0.75rem;
+      margin-top: 0.75rem;
+      font-weight: 300;
+      color: #D4AF37;
+      font-size: 1rem;
+    }
+
+    /* Success Screen */
+    .success-screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .success-screen.active {
+      display: flex;
+    }
+
+    .success-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      color: #D4AF37;
+    }
+
+    .success-screen h2 {
+      font-size: 1.5rem;
+      font-weight: 300;
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.1em;
+    }
+
+    .success-screen p {
+      color: #D4AF37;
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+    }
+
+    .success-screen .order-id {
+      font-size: 1.25rem;
+      color: white;
+      margin-bottom: 1rem;
+      letter-spacing: 0.2em;
+    }
+
+    /* Checkout Footer */
+    .checkout-footer {
+      border-top: 1px solid rgba(212, 175, 55, 0.2);
+      padding: 1rem;
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .checkout-footer button {
+      flex: 1;
+      padding: 0.75rem;
+      border-radius: 0.25rem;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 300;
+    }
+
+    .checkout-footer .back-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: white;
+    }
+
+    .checkout-footer .back-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .checkout-footer .proceed-btn {
+      background: #D4AF37;
+      border: none;
+      color: black;
+    }
+
+    .checkout-footer .proceed-btn:hover {
+      background: #E5C158;
+    }
+
+    .checkout-footer .proceed-btn:disabled {
+      background: rgba(212, 175, 55, 0.3);
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 768px) {
+      .cart-sidebar {
+        max-width: 100%;
+      }
+
+      .toast {
+        top: 1rem;
+        left: 1rem;
+        right: 1rem;
+        transform: none;
+      }
+
+      @keyframes slideDownIn {
+        from {
+          opacity: 0;
+          transform: translateY(-20px);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes slideDownOut {
+        to {
+          opacity: 0;
+          transform: translateY(-20px);
+        }
+      }
+
+
+      .size-options {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+
+
+    /* Hide scrollbar for thin mobile navbar */
+    .hide-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .hide-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+
+    /* Nav Link Underline Animation */
+    .nav-link {
+      position: relative;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background: #d4af37;
+      transition: width 0.3s ease;
+    }
+
+    /* Slim Mobile Search Dropdown */
+    #mobileSearchDropdown {
+      max-height: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease-in-out;
+    }
+
+    #mobileSearchDropdown.active {
+      max-height: 80px;
+      opacity: 1;
+      pointer-events: auto;
+    }
+  </style>
+</head>
+
+<body class="bg-black text-white">
+
+  <!-- Navbar Wrapper -->
+  <header id="mainHeaderWrapper" class="sticky top-0 z-50 w-full">
+    <nav
+      class="flex items-center justify-between px-3 sm:px-4 md:px-6 lg:px-8 py-2 sm:py-3 md:py-4 border-b border-yellow-900/30 backdrop-blur-md bg-slate-800/20 w-full">
+
+      <!-- Logo Section -->
+      <a href="tor.html"
+        class="flex items-center gap-2 sm:gap-3 md:gap-4 flex-shrink-0 cursor-pointer hover:opacity-80 transition-opacity">
+        <img src="./increase_more_the_size_of_202605251910.jpeg" alt="TORVÉ MAISON Logo"
+          class="w-8 sm:w-10 md:w-16 lg:w-20 h-8 sm:h-10 md:h-16 lg:h-20 object-cover rounded-full border border-white/20 shadow-2xl" />
+
+        <div class="block">
+          <h1
+            class="text-[11px] sm:text-sm md:text-xl lg:text-2xl tracking-[0.1em] sm:tracking-[0.15em] md:tracking-[0.3em] lg:tracking-[0.4em] font-light whitespace-nowrap">
+            TORVÉ MAISON</h1>
+
+          <p
+            class="text-[5px] sm:text-[7px] md:text-[9px] lg:text-[10px] tracking-[0.1em] sm:tracking-[0.2em] md:tracking-[0.35em] lg:tracking-[0.5em] text-zinc-500 uppercase mt-0.5 whitespace-nowrap">
+            Luxury Fashion House
+          </p>
+        </div>
+      </a>
+
+      <!-- Nav Links - Responsive -->
+      <div
+        class="hidden lg:flex items-center gap-3 xl:gap-6 text-[8px] sm:text-[9px] md:text-[10px] lg:text-[11px] tracking-[0.2em] md:tracking-[0.25em] text-zinc-300 flex-shrink-0">
+        <a href="tor.html" class="nav-link hover:text-white hover:text-yellow-500 transition duration-300">HOME</a>
+        <a href="#" class="nav-link hover:text-white hover:text-yellow-500 transition duration-300">COLLECTION</a>
+        <a href="#" class="nav-link hover:text-white hover:text-yellow-500 transition duration-300">NEW ARRIVALS</a>
+        <a href="#" class="nav-link hover:text-white hover:text-yellow-500 transition duration-300">ABOUT</a>
+        <a href="#" class="nav-link hover:text-white hover:text-yellow-500 transition duration-300">CONTACT</a>
+      </div>
+
+      <!-- Search Bar - Responsive -->
+      <div
+        class="hidden md:flex items-center border border-zinc-700 rounded-full px-2 sm:px-3 py-1 sm:py-1.5 gap-2 bg-black/50 flex-shrink-0">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.5">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.35-4.35" />
+        </svg>
+        <input id="searchInput" type="text" placeholder="SEARCH..."
+          class="bg-transparent text-white text-[8px] sm:text-[9px] md:text-[10px] tracking-widest outline-none w-24 sm:w-28 md:w-32 lg:w-40 placeholder-zinc-600" />
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2 sm:gap-3 md:gap-4 lg:gap-6 flex-shrink-0">
+
+        <!-- Mobile Search Icon -->
+        <button id="mobileSearchOpen" class="md:hidden text-white cursor-pointer hover:scale-105 transition">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.35-4.35" />
+          </svg>
+        </button>
+
+
+        <!-- User Account Icon -->
+        <button id="userAccountBtn" class="text-white cursor-pointer hover:scale-105 transition hover:text-yellow-500">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+        </button>
+
+        <!-- Shopping Bag Icon -->
+        <button id="bagToggle" class="bag-icon-container text-white">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9l1.5-3h9l1.5 3M5 9h14v11c0 0.55-0.45 1-1 1H6c-0.55 0-1-0.45-1-1V9z"></path>
+            <path d="M8 9V6c0-1.1 0.9-2 2-2h4c1.1 0 2 0.9 2 2v3"></path>
+          </svg>
+          <span class="bag-badge" id="bagBadge">0</span>
+        </button>
+      </div>
+
+    </nav>
+
+    <!-- Mobile Search Dropdown -->
+    <div id="mobileSearchDropdown"
+      class="md:hidden w-full bg-zinc-900 border-b border-zinc-700 overflow-hidden flex flex-col justify-center px-3 sm:px-4">
+      <div class="w-full flex items-center justify-between py-2.5 sm:py-3 gap-2 sm:gap-3">
+        <div class="flex-1 relative flex items-center">
+          <svg class="absolute left-2 sm:left-3 text-zinc-400" width="14" height="14" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.35-4.35" />
+          </svg>
+          <input id="mobileSearchInputSlim" type="text" placeholder="Search products..."
+            class="w-full bg-zinc-800 text-white text-[11px] sm:text-xs outline-none placeholder-zinc-500 py-2 sm:py-2.5 pl-7 sm:pl-8 pr-2 sm:pr-3 border border-zinc-700 focus:border-zinc-500 rounded transition-colors duration-300" />
+        </div>
+        <button id="mobileSearchClose"
+          class="text-zinc-400 hover:text-white transition text-sm sm:text-base flex-shrink-0">✕</button>
+      </div>
+    </div>
+
+    <!-- Responsive Menu Row - Tablet & Mobile -->
+    <div
+      class="lg:hidden w-full overflow-x-auto whitespace-nowrap bg-[#0a0a0a] border-b border-white/10 py-2 sm:py-3 px-3 sm:px-4 hide-scrollbar">
+      <div
+        class="flex items-center gap-4 sm:gap-5 md:gap-6 text-[8px] sm:text-[9px] md:text-[10px] tracking-[0.18em] md:tracking-[0.2em] text-zinc-400 font-light uppercase">
+        <a href="tor.html" class="hover:text-white hover:text-yellow-500 transition duration-300 flex-shrink-0">HOME</a>
+        <a href="#" class="hover:text-white hover:text-yellow-500 transition duration-300 flex-shrink-0">COLLECTION</a>
+        <a href="#" class="hover:text-white hover:text-yellow-500 transition duration-300 flex-shrink-0">NEW
+          ARRIVALS</a>
+        <a href="#" class="hover:text-white hover:text-yellow-500 transition duration-300 flex-shrink-0">ABOUT</a>
+        <a href="#" class="hover:text-white hover:text-yellow-500 transition duration-300 flex-shrink-0">CONTACT</a>
+      </div>
+    </div>
+  </header>
+  <!-- PRODUCT SECTION -->
+  <main class="w-full min-h-screen bg-black text-white pt-4 pb-20 px-4 md:px-8">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row gap-8 lg:gap-16">
+      
+      <!-- Left: Product Image -->
+      <div class="w-full md:w-1/2">
+        <div class="relative aspect-[4/5] bg-zinc-900 border border-white/5 rounded-lg overflow-hidden group">
+          <img id="mainProductImage" src="ChatGPT Image May 25, 2026, 09_49_19 PM.png" alt="SILENT MONOGRAM TEE" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+          <button class="torve-wishlist-btn absolute top-4 right-4 p-3 bg-black/40 backdrop-blur rounded-full text-zinc-400 border border-white/20 transition-all duration-300 hover:scale-105 z-10" aria-label="Add to Wishlist">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Right: Product Details -->
+      <div class="w-full md:w-1/2 flex flex-col pt-4 md:pt-10">
+        <h1 class="text-2xl md:text-4xl font-light tracking-[0.15em] uppercase break-words">SILENT MONOGRAM TEE</h1>
+        <p class="text-xl md:text-2xl font-light tracking-widest text-zinc-300 mt-4">₹1199</p>
+        
+        <div class="h-px w-full bg-white/10 my-8"></div>
+        
+        <p class="text-sm text-zinc-400 tracking-wide leading-relaxed mb-8">Minimal premium monochrome luxury tee. Subtle monogram detailing on an ultra-soft silhouette.</p>
+        
+        <!-- Size Selection -->
+        <div class="mb-8">
+          <div class="flex justify-between items-center mb-4">
+            <span class="text-xs tracking-[0.2em] uppercase text-zinc-400">Select Size</span>
+            <button class="text-[10px] tracking-widest text-zinc-500 hover:text-white underline">Size Guide</button>
+          </div>
+          <div class="grid grid-cols-4 gap-3">
+            <button class="prod-size-btn border border-white/20 py-3 rounded text-sm tracking-widest hover:border-white transition uppercase">S</button>
+            <button class="prod-size-btn border border-white/20 py-3 rounded text-sm tracking-widest hover:border-white transition uppercase">M</button>
+            <button class="prod-size-btn border border-white/20 py-3 rounded text-sm tracking-widest hover:border-white transition uppercase">L</button>
+            <button class="prod-size-btn border border-white/20 py-3 rounded text-sm tracking-widest hover:border-white transition uppercase">XL</button>
+          </div>
+        </div>
+        
+        <!-- Quantity -->
+        <div class="mb-8 flex items-center gap-4">
+          <span class="text-xs tracking-[0.2em] uppercase text-zinc-400">Quantity</span>
+          <div class="flex items-center border border-white/20 rounded">
+            <button id="qtyMinus" class="px-4 py-2 text-zinc-400 hover:text-white transition">−</button>
+            <input id="qtyInput" type="number" value="1" min="1" max="10" class="w-12 bg-transparent text-center text-sm outline-none" readonly />
+            <button id="qtyPlus" class="px-4 py-2 text-zinc-400 hover:text-white transition">+</button>
+          </div>
+        </div>
+        
+        <!-- Action Buttons -->
+        <div class="flex flex-col gap-4">
+          <button class="size-select-btn w-full bg-black border border-white text-white py-4 rounded text-xs tracking-[0.2em] font-medium hover:bg-white hover:text-black transition" data-product-name="SILENT MONOGRAM TEE" data-product-price="1199" data-action="add_to_cart">
+            ADD TO BAG
+          </button>
+          <button class="size-select-btn w-full bg-white text-black py-4 rounded text-xs tracking-[0.2em] font-medium hover:bg-zinc-200 transition" data-product-name="SILENT MONOGRAM TEE" data-product-price="1199" data-action="buy_now">
+            BUY IT NOW
+          </button>
+        </div>
+        
+      </div>
+    </div>
+  </main>
+<footer
+    class="border-t border-white/10 px-3 md:px-8 py-4 md:py-8 flex flex-col md:flex-row items-center justify-between text-zinc-500 text-[10px] md:text-sm w-full gap-3 md:gap-0">
+
+    <p class="text-center md:text-left">© 2026 TORVÉ MAISON</p>
+
+    <div class="flex gap-3 md:gap-6 tracking-widest text-[10px] md:text-sm">
+      <a href="#" class="hover:text-white transition">INSTAGRAM</a>
+      <a href="#" class="hover:text-white transition">CONTACT</a>
+      <a href="#" class="hover:text-white transition">EMAIL</a>
+    </div>
+
+  </footer><!-- Cart Overlay -->
+  <div id="cartOverlay" class="cart-overlay"></div>
+
+  <!-- Cart Sidebar -->
+  <div id="cartSidebar" class="cart-sidebar">
+
+    <!-- Cart View -->
+    <div id="cartView" class="flex flex-col h-full">
+      <!-- Header -->
+      <div class="flex items-center justify-between p-6 border-b border-white/10">
+        <h2 class="text-xl font-light tracking-[0.2em]">YOUR BAG</h2>
+        <button id="closeSidebar" class="text-white hover:text-yellow-500 transition text-2xl cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <!-- Items Container -->
+      <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-6">
+        <p class="text-zinc-400 text-center py-8">Your bag is empty</p>
+      </div>
+
+      <!-- Footer -->
+      <div class="border-t border-white/10 p-6 space-y-3">
+        <div class="flex justify-between items-center text-base">
+          <span class="text-zinc-400">Subtotal:</span>
+          <span class="font-light" id="cartSubtotal">₹0</span>
+        </div>
+        <button id="proceedCheckout"
+          class="w-full px-6 py-3 bg-white text-black rounded hover:bg-zinc-300 transition duration-300 tracking-widest text-sm font-light"
+          disabled>
+          PROCEED TO CHECKOUT
+        </button>
+      </div>
+    </div>
+
+    <!-- Checkout View -->
+    <div id="checkoutView" class="checkout-container">
+      <div class="checkout-header">
+        <h2 id="checkoutTitle">DELIVERY DETAILS</h2>
+        <button id="closeCheckout" class="text-white hover:text-yellow-500 transition text-2xl cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="checkout-content">
+
+        <!-- Step 1: Delivery Details -->
+        <div id="step1" class="checkout-step active">
+          <div class="form-group">
+            <label for="fullName">Full Name</label>
+            <input type="text" id="fullName" placeholder="Enter your name" required>
+          </div>
+          <div class="form-group">
+            <label for="phone">Phone Number</label>
+            <input type="tel" id="phone" placeholder="Enter 10-digit number" required>
+          </div>
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" placeholder="Enter email" required>
+          </div>
+          <div class="form-group">
+            <label for="address">Full Address</label>
+            <input type="text" id="address" placeholder="Enter address" required>
+          </div>
+          <div class="form-group">
+            <label for="city">City</label>
+            <input type="text" id="city" placeholder="Enter city" required>
+          </div>
+          <div class="form-group">
+            <label for="state">State</label>
+            <select id="state" required>
+              <option value="">Select State</option>
+              <option value="Andhra Pradesh">Andhra Pradesh</option>
+              <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+              <option value="Assam">Assam</option>
+              <option value="Bihar">Bihar</option>
+              <option value="Chhattisgarh">Chhattisgarh</option>
+              <option value="Goa">Goa</option>
+              <option value="Gujarat">Gujarat</option>
+              <option value="Haryana">Haryana</option>
+              <option value="Himachal Pradesh">Himachal Pradesh</option>
+              <option value="Jharkhand">Jharkhand</option>
+              <option value="Karnataka">Karnataka</option>
+              <option value="Kerala">Kerala</option>
+              <option value="Madhya Pradesh">Madhya Pradesh</option>
+              <option value="Maharashtra">Maharashtra</option>
+              <option value="Manipur">Manipur</option>
+              <option value="Meghalaya">Meghalaya</option>
+              <option value="Mizoram">Mizoram</option>
+              <option value="Nagaland">Nagaland</option>
+              <option value="Odisha">Odisha</option>
+              <option value="Punjab">Punjab</option>
+              <option value="Rajasthan">Rajasthan</option>
+              <option value="Sikkim">Sikkim</option>
+              <option value="Tamil Nadu">Tamil Nadu</option>
+              <option value="Telangana">Telangana</option>
+              <option value="Tripura">Tripura</option>
+              <option value="Uttar Pradesh">Uttar Pradesh</option>
+              <option value="Uttarakhand">Uttarakhand</option>
+              <option value="West Bengal">West Bengal</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="pincode">Pincode</label>
+            <input type="text" id="pincode" placeholder="Enter 6-digit pincode" required maxlength="6">
+          </div>
+        </div>
+
+        <!-- Step 2: Order Summary -->
+        <div id="step2" class="checkout-step hidden">
+          <h3 class="text-base font-light tracking-[0.1em] mb-4 uppercase">Order Items</h3>
+          <div id="orderSummary" class="space-y-3 mb-6"></div>
+
+          <div class="order-summary">
+            <div class="summary-item">
+              <span>Delivery Charge:</span>
+              <span>₹60</span>
+            </div>
+            <div class="summary-item total">
+              <span>GRAND TOTAL:</span>
+              <span id="grandTotal">₹0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Payment Method -->
+        <div id="step3" class="checkout-step hidden">
+          <h3 class="text-base font-light tracking-[0.1em] mb-4 uppercase">Select Payment Method</h3>
+
+          <div class="payment-options">
+            <label class="payment-option">
+              <input type="radio" name="payment" value="upi" required>
+              <span>UPI</span>
+            </label>
+            <label class="payment-option">
+              <input type="radio" name="payment" value="card" required>
+              <span>Credit / Debit Card</span>
+            </label>
+            <label class="payment-option">
+              <input type="radio" name="payment" value="cod" required>
+              <span>Cash on Delivery (COD)</span>
+            </label>
+          </div>
+
+          <!-- UPI Details -->
+          <div id="upiDetails" class="payment-details">
+            <div class="form-group">
+              <label for="upiId">UPI ID</label>
+              <input type="text" id="upiId" placeholder="name@upi">
+            </div>
+          </div>
+
+          <!-- Card Details -->
+          <div id="cardDetails" class="payment-details">
+            <div class="form-group">
+              <label for="cardName">Cardholder Name</label>
+              <input type="text" id="cardName" placeholder="Enter name on card">
+            </div>
+            <div class="form-group">
+              <label for="cardNumber">Card Number</label>
+              <input type="text" id="cardNumber" placeholder="Enter 16-digit card number" maxlength="16">
+            </div>
+            <div class="flex gap-3">
+              <div class="form-group flex-1">
+                <label for="cardExpiry">Expiry (MM/YY)</label>
+                <input type="text" id="cardExpiry" placeholder="MM/YY" maxlength="5">
+              </div>
+              <div class="form-group flex-1">
+                <label for="cardCVV">CVV</label>
+                <input type="text" id="cardCVV" placeholder="CVV" maxlength="3">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 4: Success Screen -->
+        <div id="step4" class="success-screen">
+          <div class="success-icon">✓</div>
+          <h2>Order Placed Successfully!</h2>
+          <p class="order-id" id="orderId">ORDER ID: #000000</p>
+          <p>We will contact you shortly</p>
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <div class="checkout-footer">
+        <button id="backBtn" class="back-btn">← BACK</button>
+        <button id="nextBtn" class="proceed-btn">NEXT STEP</button>
+      </div>
+    </div>
+
+  </div>
+
+
+
+  <script>
+    // ==================== SLIM MOBILE SEARCH ====================
+    const mobileSearchOpen = document.getElementById('mobileSearchOpen');
+    const mobileSearchClose = document.getElementById('mobileSearchClose');
+    const mobileSearchDropdown = document.getElementById('mobileSearchDropdown');
+    const mobileSearchInputSlim = document.getElementById('mobileSearchInputSlim');
+
+    if (mobileSearchOpen) {
+      mobileSearchOpen.addEventListener('click', () => {
+        mobileSearchDropdown.classList.add('active');
+        setTimeout(() => mobileSearchInputSlim.focus(), 300); // Auto focus for keyboard
+      });
+    }
+
+    if (mobileSearchClose) {
+      mobileSearchClose.addEventListener('click', () => {
+        mobileSearchDropdown.classList.remove('active');
+        mobileSearchInputSlim.value = '';
+        // Reset search filter
+        document.querySelectorAll('.product-card').forEach(card => card.style.display = '');
+      });
+    }
+
+    // Removed local search input listener to use global search dropdown.);
+
+
+    // Hamburger toggle removed
+
+    // ==================== CART STATE ====================
+    let cart = JSON.parse(localStorage.getItem('torveCart')) || [];
+    let currentCheckoutStep = 1;
+    let selectedSize = null;
+    let currentProduct = null;
+
+    const DELIVERY_CHARGE = 60;
+    const allProducts = [
+      { name: 'NOIR GRAPHIC TEE', price: '999' },
+      { name: 'SILENT MONOGRAM TEE', price: '1199' }
+    ];
+
+    // ==================== SIZE SELECTION MODAL ====================
+    const sizeModal = document.getElementById('sizeModal');
+    const sizeOptions = document.querySelectorAll('.size-option');
+    const confirmSizeBtn = document.getElementById('confirmSize');
+    const cancelSizeBtn = document.getElementById('cancelSize');
+    const sizeSelectBtns = document.querySelectorAll('.size-select-btn');
+
+    // Important: this product page doesn't include the homepage size modal markup.
+    // Guard so the cart sidebar script doesn't crash and disable openCart().
+    if (sizeModal && confirmSizeBtn && cancelSizeBtn && sizeOptions && sizeOptions.length) {
+      sizeSelectBtns.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          currentProduct = {
+            name: btn.getAttribute('data-product-name'),
+            price: btn.getAttribute('data-product-price')
+          };
+          selectedSize = null;
+          sizeOptions.forEach(opt => opt.classList.remove('selected'));
+          confirmSizeBtn.disabled = true;
+          sizeModal.classList.add('active');
+        });
+      });
+
+      sizeOptions.forEach(option => {
+        option.addEventListener('click', () => {
+          sizeOptions.forEach(opt => opt.classList.remove('selected'));
+          option.classList.add('selected');
+          selectedSize = option.getAttribute('data-size');
+          confirmSizeBtn.disabled = false;
+        });
+      });
+
+      confirmSizeBtn.addEventListener('click', async () => {
+        if (selectedSize && currentProduct) {
+          if (!TorveAuth.isLoggedIn()) {
+            TorveAuth.requireAuth({
+              action: 'add_to_cart',
+              product: { name: currentProduct.name, price: currentProduct.price },
+              size: selectedSize,
+              qty: 1
+            });
+            return;
+          }
+
+          const productId = currentProduct.name
+            .toLowerCase()
+            .replace(/ /g, '-');
+
+          try {
+            cart = await TorveAuth.addToCart(
+              productId,
+              selectedSize,
+              1
+            );
+
+            updateBagBadge();
+            updateCartDisplay();
+            showToast('Added to Bag');
+            sizeModal.classList.remove('active');
+          } catch(err) {
+            console.error(err);
+            showToast('Failed to add');
+          }
+        }
+      });
+
+      cancelSizeBtn.addEventListener('click', () => {
+        sizeModal.classList.remove('active');
+      });
+    }
+
+    // ==================== TOAST NOTIFICATION ====================
+    function showToast(message) {
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.textContent = message;
+      document.body.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.animation = 'slideDownOut 0.4s ease';
+        setTimeout(() => toast.remove(), 400);
+      }, 2000);
+    }
+
+    // ==================== CART FUNCTIONS ====================
+    function addToCart(name, price, size) {
+      const cartItem = {
+        id: Date.now(),
+        name: name,
+        price: price,
+        size: size,
+        quantity: 1
+      };
+      cart.push(cartItem);
+      localStorage.setItem('torveCart', JSON.stringify(cart));
+      updateBagBadge();
+      updateCartDisplay();
+    }
+
+    function updateBagBadge() {
+      const badge = document.getElementById('bagBadge');
+      const totalItems = cart.length;
+      if (totalItems > 0) {
+        badge.textContent = totalItems;
+        badge.classList.add('active');
+      } else {
+        badge.classList.remove('active');
+      }
+    }
+
+    function updateCartDisplay() {
+      const cartItemsContainer = document.getElementById('cartItemsContainer');
+      const cartSubtotal = document.getElementById('cartSubtotal');
+      const proceedBtn = document.getElementById('proceedCheckout');
+
+      if (cart.length === 0) {
+        cartItemsContainer.innerHTML = '<p class="text-zinc-400 text-center py-8">Your bag is empty</p>';
+        if(cartSubtotal) cartSubtotal.textContent = '₹0';
+        if(proceedBtn) proceedBtn.disabled = true;
+        return;
+      }
+
+      if(proceedBtn) proceedBtn.disabled = false;
+
+      cartItemsContainer.innerHTML = cart.map(item => `
+        <div class="border border-white/10 rounded p-4 mb-4">
+          <div class="flex justify-between items-start mb-3">
+            <div>
+              <h3 class="text-white font-light tracking-[0.1em]">${item.name || item.productId}</h3>
+              <p class="text-zinc-400 text-xs mt-1">SIZE: ${item.size}</p>
+            </div>
+            <button class="remove-item text-zinc-400 hover:text-white text-lg transition" data-id="${item.id}">×</button>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-zinc-400 text-sm">₹${item.price}</span>
+            <div class="flex items-center gap-2">
+              <button class="qty-decrease px-2 py-1 border border-white/20 rounded text-xs hover:bg-white/10 transition" data-id="${item.id}">−</button>
+              <span class="text-zinc-300 w-6 text-center text-sm">${item.quantity}</span>
+              <button class="qty-increase px-2 py-1 border border-white/20 rounded text-xs hover:bg-white/10 transition" data-id="${item.id}">+</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.qty-increase').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-id');
+          const item = cart.find(i => i.id === id);
+          if (item) {
+            item.quantity++;
+            if (TorveAuth.isLoggedIn()) {
+              cart = await TorveAuth.updateCartQuantity(id, item.quantity);
+            }
+            localStorage.setItem('torveCart', JSON.stringify(cart));
+            updateBagBadge();
+            updateCartDisplay();
+          }
+        });
+      });
+
+      document.querySelectorAll('.qty-decrease').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-id');
+          const item = cart.find(i => i.id === id);
+          if (item && item.quantity > 1) {
+            item.quantity--;
+            if (TorveAuth.isLoggedIn()) {
+              cart = await TorveAuth.updateCartQuantity(id, item.quantity);
+            }
+            localStorage.setItem('torveCart', JSON.stringify(cart));
+            updateBagBadge();
+            updateCartDisplay();
+          }
+        });
+      });
+
+      document.querySelectorAll('.remove-item').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-id');
+          if (TorveAuth.isLoggedIn()) {
+            cart = await TorveAuth.removeFromCart(id);
+          } else {
+            cart = cart.filter(i => i.id !== id);
+          }
+          localStorage.setItem('torveCart', JSON.stringify(cart));
+          updateBagBadge();
+          updateCartDisplay();
+        });
+      });
+
+      if(cartSubtotal) {
+        const subtotal = cart.reduce((sum, item) => sum + (parseInt(item.price || 0) * item.quantity), 0);
+        cartSubtotal.textContent = '₹' + subtotal;
+      }
+    }
+
+    // ==================== SIDEBAR TOGGLE ====================
+    const bagToggle = document.getElementById('bagToggle');
+    const cartOverlay = document.getElementById('cartOverlay');
+    const cartSidebar = document.getElementById('cartSidebar');
+    const closeSidebar = document.getElementById('closeSidebar');
+    const closeCheckout = document.getElementById('closeCheckout');
+
+    function openCart() {
+      cartOverlay.classList.add('active');
+      cartSidebar.classList.add('active');
+      document.getElementById('cartView').style.display = 'flex';
+      document.getElementById('checkoutView').classList.remove('active');
+      currentCheckoutStep = 1;
+    }
+
+    function closeCart() {
+      cartOverlay.classList.remove('active');
+      cartSidebar.classList.remove('active');
+    }
+
+    bagToggle.addEventListener('click', openCart);
+    closeSidebar.addEventListener('click', closeCart);
+    closeCheckout.addEventListener('click', closeCart);
+    cartOverlay.addEventListener('click', closeCart);
+
+    // ==================== CHECKOUT FLOW ====================
+    const proceedCheckoutBtn = document.getElementById('proceedCheckout');
+    const nextBtn = document.getElementById('nextBtn');
+    const backBtn = document.getElementById('backBtn');
+
+    proceedCheckoutBtn.addEventListener('click', () => {
+      document.getElementById('cartView').style.display = 'none';
+      document.getElementById('checkoutView').classList.add('active');
+      showCheckoutStep(1);
+    });
+
+    function showCheckoutStep(step) {
+      currentCheckoutStep = step;
+      document.querySelectorAll('.checkout-step').forEach(s => s.classList.add('hidden'));
+      document.getElementById('step' + step).classList.remove('hidden');
+
+      const stepTitles = ['DELIVERY DETAILS', 'ORDER SUMMARY', 'PAYMENT METHOD', 'ORDER COMPLETE'];
+      document.getElementById('checkoutTitle').textContent = stepTitles[step - 1];
+
+      if (step === 2) {
+        updateOrderSummary();
+      }
+
+      backBtn.style.display = step === 1 ? 'none' : 'block';
+      nextBtn.textContent = step === 4 ? 'CONTINUE SHOPPING' : step === 3 ? 'PLACE ORDER' : 'NEXT STEP';
+    }
+
+    function updateOrderSummary() {
+      const summaryDiv = document.getElementById('orderSummary');
+      summaryDiv.innerHTML = cart.map(item => `
+        <div class="summary-item">
+          <span>${item.name} (${item.size}) × ${item.quantity}</span>
+          <span>₹${parseInt(item.price) * item.quantity}</span>
+        </div>
+      `).join('');
+
+      const subtotal = cart.reduce((sum, item) => sum + (parseInt(item.price) * item.quantity), 0);
+      const grandTotal = subtotal + DELIVERY_CHARGE;
+      document.getElementById('grandTotal').textContent = '₹' + grandTotal;
+    }
+
+    function validateDeliveryForm() {
+      const fullName = document.getElementById('fullName').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const address = document.getElementById('address').value.trim();
+      const city = document.getElementById('city').value.trim();
+      const state = document.getElementById('state').value;
+      const pincode = document.getElementById('pincode').value.trim();
+
+      if (!fullName || !phone || !email || !address || !city || !state || !pincode) {
+        alert('Please fill all fields');
+        return false;
+      }
+
+      if (phone.length !== 10 || !/^\d+$/.test(phone)) {
+        alert('Please enter a valid 10-digit phone number');
+        return false;
+      }
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        alert('Please enter a valid email address');
+        return false;
+      }
+
+      if (pincode.length !== 6 || !/^\d+$/.test(pincode)) {
+        alert('Please enter a valid 6-digit pincode');
+        return false;
+      }
+
+      return true;
+    }
+
+    function validatePaymentForm() {
+      const payment = document.querySelector('input[name="payment"]:checked').value;
+
+      if (payment === 'upi') {
+        const upiId = document.getElementById('upiId').value.trim();
+        if (!upiId) {
+          alert('Please enter UPI ID');
+          return false;
+        }
+      } else if (payment === 'card') {
+        const cardName = document.getElementById('cardName').value.trim();
+        const cardNumber = document.getElementById('cardNumber').value.trim();
+        const cardExpiry = document.getElementById('cardExpiry').value.trim();
+        const cardCVV = document.getElementById('cardCVV').value.trim();
+
+        if (!cardName || !cardNumber || !cardExpiry || !cardCVV) {
+          alert('Please fill all card details');
+          return false;
+        }
+
+        if (cardNumber.length !== 16) {
+          alert('Card number must be 16 digits');
+          return false;
+        }
+
+        if (cardCVV.length !== 3) {
+          alert('CVV must be 3 digits');
+          return false;
+        }
+      }
+
+      return true;
+    }
+
+    nextBtn.addEventListener('click', () => {
+      if (currentCheckoutStep === 1) {
+        if (validateDeliveryForm()) {
+          showCheckoutStep(2);
+        }
+      } else if (currentCheckoutStep === 2) {
+        showCheckoutStep(3);
+      } else if (currentCheckoutStep === 3) {
+        if (validatePaymentForm()) {
+          const orderId = String(Math.floor(Math.random() * 900000) + 100000);
+          document.getElementById('orderId').textContent = 'ORDER ID: #' + orderId;
+          showCheckoutStep(4);
+        }
+      } else if (currentCheckoutStep === 4) {
+        cart = [];
+        localStorage.setItem('torveCart', JSON.stringify(cart));
+        updateBagBadge();
+        closeCart();
+        document.getElementById('cartView').style.display = 'flex';
+        document.getElementById('checkoutView').classList.remove('active');
+        currentCheckoutStep = 1;
+        updateCartDisplay();
+      }
+    });
+
+    backBtn.addEventListener('click', () => {
+      if (currentCheckoutStep > 1) {
+        showCheckoutStep(currentCheckoutStep - 1);
+      }
+    });
+
+    // Payment method details toggle
+    document.querySelectorAll('input[name="payment"]').forEach(radio => {
+      radio.addEventListener('change', (e) => {
+        document.getElementById('upiDetails').classList.remove('active');
+        document.getElementById('cardDetails').classList.remove('active');
+
+        if (e.target.value === 'upi') {
+          document.getElementById('upiDetails').classList.add('active');
+        } else if (e.target.value === 'card') {
+          document.getElementById('cardDetails').classList.add('active');
+        }
+
+        document.querySelectorAll('.payment-option').forEach(opt => opt.classList.remove('selected'));
+        e.target.closest('.payment-option').classList.add('selected');
+      });
+    });
+
+    // ==================== INITIALIZE ====================
+    updateBagBadge();
+    updateCartDisplay();
+
+    // ==================== PRODUCT CARD NAVIGATION ====================
+    document.querySelectorAll('.product-card[data-product-url]').forEach(card => {
+      const openProduct = () => {
+        window.location.href = card.dataset.productUrl;
+      };
+
+      card.addEventListener('click', function (event) {
+        if (event.target.closest('button, a, input, select, textarea')) return;
+        openProduct();
+      });
+
+      card.addEventListener('keydown', function (event) {
+        if (event.target.closest('button, a, input, select, textarea')) return;
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          openProduct();
+        }
+      });
+    });
+
+
+
+  </script>
+  <script src="auth-client.js"></script>
+  <script>
+    // ==================== PRODUCT PAGE ACTIONS ====================
+    // Qty
+    const qtyInput = document.getElementById('qtyInput');
+    const qtyMinus = document.getElementById('qtyMinus');
+    const qtyPlus = document.getElementById('qtyPlus');
+    if(qtyInput) {
+      qtyMinus.addEventListener('click', () => {
+        let val = parseInt(qtyInput.value);
+        if(val > 1) qtyInput.value = val - 1;
+      });
+      qtyPlus.addEventListener('click', () => {
+        let val = parseInt(qtyInput.value);
+        if(val < 10) qtyInput.value = val + 1;
+      });
+    }
+
+    // Size Selection
+    document.querySelectorAll('.prod-size-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.prod-size-btn').forEach(b => b.classList.remove('selected', 'border-white', 'bg-white/10'));
+        btn.classList.add('selected', 'border-white', 'bg-white/10');
+      });
+    });
+
+    // ==================== CART + WISHLIST ====================
+    const PAGE_PRODUCT_ID = 'silent-monogram-tee';
+
+    async function handleAddToCart(pName, pPrice, pSize, pQty) {
+      try {
+        const pId = pName.toLowerCase().replace(/\s+/g, '-');
+        
+        if (TorveAuth.isLoggedIn()) {
+          const updatedCart = await TorveAuth.addToCart(pId, pSize, pQty || 1);
+          if (Array.isArray(updatedCart)) {
+            cart = updatedCart.map(item => ({
+              id: item._id || item.id,
+              name: item.name || item.productId,
+              price: item.price,
+              size: item.size,
+              quantity: item.quantity
+            }));
+          }
+        } else {
+          // Local storage cart (fallback)
+          const existing = cart.find(item => item.name === pName && item.size === pSize);
+          if (existing) {
+             existing.quantity += pQty;
+          } else {
+             cart.push({
+               id: Date.now().toString(),
+               name: pName,
+               price: parseInt(pPrice),
+               size: pSize,
+               quantity: pQty || 1
+             });
+          }
+        }
+        localStorage.setItem('torveCart', JSON.stringify(cart));
+        updateBagBadge();
+        updateCartDisplay();
+      } catch (err) {
+        console.error('handleAddToCart error:', err);
+        showToast('Failed to add to cart');
+      }
+    }
+
+    document.querySelectorAll('.size-select-btn').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        const selectedBtn = document.querySelector('.prod-size-btn.selected');
+        const size = selectedBtn ? selectedBtn.textContent.trim() : null;
+
+        if (!size) {
+          showToast('Please select a size');
+          return;
+        }
+
+        const name   = btn.getAttribute('data-product-name');
+        const price  = btn.getAttribute('data-product-price');
+        const action = btn.getAttribute('data-action') || 'add_to_cart';
+        const qty    = parseInt(document.getElementById('qtyInput')?.value || '1');
+
+        if (!TorveAuth.isLoggedIn()) {
+          TorveAuth.requireAuth({ action, product: { name, price }, size, qty, returnUrl: window.location.href });
+          return;
+        }
+
+        await handleAddToCart(name, price, size, qty);
+
+        if (action === 'buy_now') {
+          // Proceed directly to checkout step (step 2) inside the cart overlay
+          openCart();
+          document.getElementById('cartView').style.display = 'none';
+          document.getElementById('checkoutView').classList.add('active');
+          if (typeof showCheckoutStep === 'function') {
+            showCheckoutStep(1); // the user fills details, or 2 for order summary
+          }
+          showToast('Added to Bag ✓');
+        } else {
+          showToast('Added to Bag ✓');
+        }
+      });
+    });
+
+    // If user was redirected to login mid-action, resume the action here.
+    (async () => {
+      const pending = TorveAuth.getPendingAction?.();
+      if (!pending || !TorveAuth.isLoggedIn()) return;
+      if (!pending.action || pending.action === 'wishlist') return;
+      if (!pending.product || !pending.size) return;
+
+      try {
+        TorveAuth.clearPendingAction?.();
+        await handleAddToCart(pending.product.name, pending.product.price, pending.size, pending.qty || 1);
+        if (pending.action === 'buy_now') {
+          openCart();
+          document.getElementById('cartView').style.display = 'none';
+          document.getElementById('checkoutView').classList.add('active');
+          if (typeof showCheckoutStep === 'function') showCheckoutStep(1);
+        }
+      } catch (e) {
+        console.warn('Pending action resume failed:', e);
+      }
+    })();
+
+    const _wlBtn = document.querySelector('.torve-wishlist-btn');
+    function setWishlistUI(btn, inWishlist) {
+      const svg = btn.querySelector('svg');
+      if (inWishlist) {
+        btn.classList.add('text-red-600');
+        btn.classList.remove('text-zinc-400');
+        btn.style.borderColor = 'rgba(220, 38, 38, 0.5)';
+        if (svg) svg.setAttribute('fill', 'currentColor');
+      } else {
+        btn.classList.remove('text-red-600');
+        btn.classList.add('text-zinc-400');
+        btn.style.borderColor = 'rgba(255, 255, 255, 0.2)';
+        if (svg) svg.setAttribute('fill', 'none');
+      }
+    }
+
+    if (_wlBtn) {
+      (async () => {
+        if (TorveAuth.isLoggedIn()) {
+          const wl = await TorveAuth.getWishlist();
+          const inWl = wl.some(item => item.productId === PAGE_PRODUCT_ID);
+          setWishlistUI(_wlBtn, inWl);
+        }
+      })();
+
+      _wlBtn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!TorveAuth.isLoggedIn()) {
+          showToast('Please login to add to wishlist');
+          TorveAuth.requireAuth();
+          return;
+        }
+        const currentlyIn = _wlBtn.classList.contains('text-red-600');
+        setWishlistUI(_wlBtn, !currentlyIn);
+        try {
+          const result = await TorveAuth.toggleWishlist(PAGE_PRODUCT_ID);
+          const nowIn = Array.isArray(result) ? result.some(item => item.productId === PAGE_PRODUCT_ID) : !currentlyIn;
+          setWishlistUI(_wlBtn, nowIn);
+          showToast(nowIn ? 'Added to Wishlist ♥' : 'Removed from Wishlist');
+        } catch (err) {
+          console.error('Wishlist error:', err);
+          setWishlistUI(_wlBtn, currentlyIn);
+          showToast('Error updating wishlist');
+        }
+      });
+    }
+
+    (async () => {
+      if (TorveAuth.isLoggedIn()) {
+        try {
+          const serverCart = await TorveAuth.getCart();
+          if (Array.isArray(serverCart) && serverCart.length > 0) {
+            cart = serverCart.map(item => ({
+              id: item._id || item.id,
+              name: item.name || item.productId,
+              price: item.price,
+              size: item.size,
+              quantity: item.quantity
+            }));
+            localStorage.setItem('torveCart', JSON.stringify(cart));
+            updateBagBadge();
+          }
+        } catch (err) {
+          console.warn('Cart sync error:', err);
+        }
+      }
+    })();
+  </script>
+</body>
+</html>

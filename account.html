@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Account — TORVÉ MAISON</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    html,
+    body {
+      background: black;
+      overflow-x: hidden;
+      font-family: Arial, sans-serif;
+      width: 100%;
+      max-width: 100%;
+      position: relative;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      cursor: default;
+    }
+
+    a,
+    button {
+      cursor: pointer;
+    }
+
+    input {
+      user-select: text;
+      cursor: text;
+    }
+
+    .acc-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 28px;
+      transition: border-color 0.3s;
+    }
+
+    .acc-card:hover {
+      border-color: rgba(212, 175, 55, 0.2);
+    }
+
+    .acc-input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #fff;
+      padding: 12px 14px;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      outline: none;
+      transition: border-color 0.3s;
+      border-radius: 4px;
+    }
+
+    .acc-input:focus {
+      border-color: rgba(212, 175, 55, 0.5);
+    }
+
+    .acc-btn {
+      background: #fff;
+      color: #000;
+      padding: 12px 28px;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      font-weight: 500;
+      border: none;
+      transition: all 0.3s;
+      border-radius: 4px;
+    }
+
+    .acc-btn:hover {
+      background: #D4AF37;
+    }
+
+    .acc-btn.outline {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+
+    .acc-btn.outline:hover {
+      border-color: #D4AF37;
+      color: #D4AF37;
+    }
+
+    .acc-btn.danger {
+      background: transparent;
+      border: 1px solid rgba(255, 80, 80, 0.2);
+      color: #ff5050;
+    }
+
+    .acc-btn.danger:hover {
+      background: rgba(255, 80, 80, 0.1);
+    }
+
+    .acc-tab {
+      padding: 10px 0;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      color: #666;
+      border-bottom: 1px solid transparent;
+      transition: all 0.3s;
+      flex-shrink: 0;
+    }
+
+    .acc-tab.active {
+      color: #fff;
+      border-bottom-color: #D4AF37;
+    }
+
+    .acc-tab:hover {
+      color: #ccc;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .hide-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .hide-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+
+<body class="bg-black text-white min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="w-full border-b border-yellow-900/30 backdrop-blur-md bg-slate-800/20 sticky top-0 z-50">
+    <nav class="flex items-center justify-between px-4 md:px-8 py-3 md:py-4">
+      <a href="tor.html" class="flex items-center gap-3 hover:opacity-80 transition-opacity">
+        <img src="./increase_more_the_size_of_202605251910.jpeg" alt="Logo"
+          class="w-9 h-9 md:w-14 md:h-14 object-cover rounded-full border border-white/20 shadow-2xl" />
+        <div>
+          <h1 class="text-xs md:text-xl tracking-[0.15em] md:tracking-[0.4em] font-light">TORVÉ MAISON</h1>
+          <p class="text-[5px] md:text-[10px] tracking-[0.15em] md:tracking-[0.5em] text-zinc-500 uppercase mt-0.5">
+            Luxury Fashion House</p>
+        </div>
+      </a>
+      <div class="flex items-center gap-4">
+        <a href="tor.html"
+          class="text-zinc-400 hover:text-white transition text-[9px] md:text-xs tracking-widest uppercase">Back to
+          Store</a>
+        <div class="relative">
+          <button id="userAccountBtn"
+            class="text-white cursor-pointer hover:scale-105 transition hover:text-yellow-500">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main class="flex-1 px-4 md:px-8 py-10 md:py-16 max-w-5xl mx-auto w-full">
+    <!-- Welcome -->
+    <div class="mb-8 md:mb-10">
+      <p class="text-[9px] md:text-[10px] tracking-[0.4em] text-zinc-500 uppercase mb-2">My Account</p>
+      <h2 class="text-2xl md:text-3xl font-light tracking-[0.15em]" id="welcomeHeading">Welcome</h2>
+    </div>
+
+    <!-- Tabs -->
+    <div class="flex gap-6 md:gap-8 border-b border-white/5 mb-8 overflow-x-auto hide-scrollbar whitespace-nowrap">
+      <button class="acc-tab active" data-tab="profile" onclick="switchTab('profile',this)">MY PROFILE</button>
+      <button class="acc-tab" data-tab="orders" onclick="switchTab('orders',this)">ORDERS</button>
+      <button class="acc-tab" data-tab="wishlist" onclick="switchTab('wishlist',this)">WISHLIST</button>
+      <button class="acc-tab" data-tab="addresses" onclick="switchTab('addresses',this)">SAVED ADDRESSES</button>
+      <button class="acc-tab" data-tab="notifications" onclick="switchTab('notifications',this)">NOTIFICATIONS</button>
+    </div>
+
+    <!-- Profile Tab -->
+    <div id="tab-profile" class="tab-content active">
+      <div class="acc-card">
+        <h3 class="text-sm tracking-[0.15em] font-light mb-6">PERSONAL INFORMATION</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div><label class="block text-[10px] tracking-[0.15em] text-zinc-500 mb-2">FULL NAME</label><input
+              id="profName" class="acc-input" placeholder="Your Name" /></div>
+          <div><label class="block text-[10px] tracking-[0.15em] text-zinc-500 mb-2">EMAIL ADDRESS</label><input
+              id="profEmail" class="acc-input text-zinc-500" disabled /></div>
+          <div><label class="block text-[10px] tracking-[0.15em] text-zinc-500 mb-2">PHONE NUMBER</label><input
+              id="profPhone" class="acc-input" placeholder="+91" /></div>
+        </div>
+        <div class="mt-8"><button class="acc-btn" onclick="saveProfile()">SAVE CHANGES</button></div>
+      </div>
+    </div>
+
+    <!-- Orders Tab -->
+    <div id="tab-orders" class="tab-content">
+      <div class="acc-card text-center py-16">
+        <svg class="mx-auto mb-4" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#444" stroke-width="1">
+          <rect x="2" y="4" width="20" height="16" rx="2" />
+          <path d="M2 10h20" />
+        </svg>
+        <h3 class="text-lg tracking-widest font-light mb-2">NO ORDERS YET</h3>
+        <p class="text-zinc-500 text-xs tracking-wide mb-6">Looks like you haven't made your first luxury purchase.</p>
+        <a href="tor.html" class="inline-block acc-btn outline">START SHOPPING</a>
+      </div>
+    </div>
+
+    <!-- Wishlist Tab -->
+    <div id="tab-wishlist" class="tab-content">
+      <div id="wishlistContainer" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+        <!-- JS will populate this or show empty state -->
+      </div>
+      <div id="wishlistEmpty" class="acc-card text-center py-20 hidden border border-white/5 bg-[#0a0a0a]">
+        <div class="w-16 h-16 mx-auto mb-6 bg-zinc-900/50 rounded-full flex items-center justify-center border border-white/10">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="text-zinc-400">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+          </svg>
+        </div>
+        <h3 class="text-lg md:text-xl tracking-[0.2em] font-light mb-3 text-white uppercase">Your wishlist is empty</h3>
+        <p class="text-zinc-500 text-[11px] md:text-xs tracking-wider mb-8 uppercase">Save your favorite TORVÉ pieces here.</p>
+        <a href="tor.html" class="inline-block px-8 py-3.5 bg-white text-black text-[10px] md:text-xs tracking-[0.2em] font-medium hover:bg-zinc-200 transition duration-300 rounded">EXPLORE COLLECTION</a>
+      </div>
+    </div>
+
+    <!-- Addresses Tab -->
+    <div id="tab-addresses" class="tab-content">
+      <div class="acc-card mb-6 flex justify-between items-center">
+        <div>
+          <h3 class="text-sm tracking-[0.15em] font-light mb-1">SHIPPING ADDRESSES</h3>
+          <p class="text-zinc-500 text-xs">Manage where your luxury pieces are delivered.</p>
+        </div>
+        <button class="acc-btn outline text-[9px] px-4 py-2">+ ADD NEW</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="border border-white/10 rounded p-6 relative group hover:border-yellow-600/50 transition">
+          <span
+            class="absolute top-4 right-4 bg-yellow-600 text-black text-[8px] font-bold px-2 py-0.5 rounded-sm tracking-wider">DEFAULT</span>
+          <h4 class="text-sm tracking-wider mb-3 uppercase">Primary Residence</h4>
+          <p class="text-xs text-zinc-400 leading-relaxed mb-4">
+            <span id="addrName">---</span><br>
+            <span id="addrCity">---</span><br>
+            India
+          </p>
+          <div class="flex gap-4">
+            <button
+              class="text-[10px] text-zinc-500 tracking-widest hover:text-white transition uppercase">Edit</button>
+            <button
+              class="text-[10px] text-zinc-500 tracking-widest hover:text-red-500 transition uppercase">Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notifications Tab -->
+    <div id="tab-notifications" class="tab-content">
+      <div class="acc-card">
+        <h3 class="text-sm tracking-[0.15em] font-light mb-6">PREFERENCES</h3>
+
+        <div class="flex items-center justify-between py-4 border-b border-white/5">
+          <div>
+            <p class="text-xs tracking-wider">Order Updates</p>
+            <p class="text-[10px] text-zinc-500 mt-1">Get emails about your shipping status.</p>
+          </div>
+          <div class="w-10 h-5 bg-yellow-600 rounded-full relative cursor-pointer">
+            <div class="w-4 h-4 bg-black rounded-full absolute right-0.5 top-0.5"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between py-4 border-b border-white/5">
+          <div>
+            <p class="text-xs tracking-wider">Exclusive Offers</p>
+            <p class="text-[10px] text-zinc-500 mt-1">Receive early access to new collections.</p>
+          </div>
+          <div class="w-10 h-5 bg-white/10 rounded-full relative cursor-pointer">
+            <div class="w-4 h-4 bg-zinc-400 rounded-full absolute left-0.5 top-0.5"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="border-t border-white/5 py-8 mt-auto text-center">
+    <h1 class="text-sm tracking-[0.4em] font-light mb-4">TORVÉ MAISON</h1>
+    <p class="text-[9px] tracking-[0.3em] text-zinc-600 uppercase">© 2026 Torvé Maison. All Rights Reserved.</p>
+  </footer>
+
+  <script src="auth-client.js"></script>
+  <script>
+    // Guard: redirect to login if not authenticated
+    if (!TorveAuth.isLoggedIn()) { window.location.href = 'auth.html'; }
+
+    // Load orders
+    async function loadOrders() {
+      try {
+        const res = await fetch('/api/orders', {
+          headers: { 'Authorization': 'Bearer ' + TorveAuth.getToken() }
+        });
+        const orders = res.ok ? await res.json() : [];
+        const container = document.getElementById('tab-orders');
+        
+        if (!orders || orders.length === 0) {
+          container.innerHTML = `
+            <div class="acc-card text-center py-20 border border-white/5 bg-[#0a0a0a]">
+              <div class="w-16 h-16 mx-auto mb-6 bg-zinc-900/50 rounded-full flex items-center justify-center border border-white/10">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="text-zinc-400">
+                  <rect x="2" y="4" width="20" height="16" rx="2" />
+                  <path d="M2 10h20" />
+                </svg>
+              </div>
+              <h3 class="text-lg md:text-xl tracking-[0.2em] font-light mb-3 text-white uppercase">No orders yet</h3>
+              <p class="text-zinc-500 text-[11px] md:text-xs tracking-wider mb-8 uppercase">Looks like you haven't made your first luxury purchase.</p>
+              <a href="tor.html" class="inline-block px-8 py-3.5 bg-white text-black text-[10px] md:text-xs tracking-[0.2em] font-medium hover:bg-zinc-200 transition duration-300 rounded">START SHOPPING</a>
+            </div>
+          `;
+          return;
+        }
+        
+        container.innerHTML = orders.map(order => `
+          <div class="acc-card mb-4">
+            <div class="flex justify-between items-start mb-4">
+              <div>
+                <h3 class="text-sm tracking-[0.15em] font-light mb-1">ORDER #${order._id.slice(-6).toUpperCase()}</h3>
+                <p class="text-[10px] text-zinc-500 tracking-wider">${new Date(order.orderedAt).toLocaleDateString()}</p>
+              </div>
+              <span class="text-[10px] px-2 py-1 rounded bg-yellow-600/20 text-yellow-600 tracking-wider uppercase font-light">${order.status || 'Pending'}</span>
+            </div>
+            <div class="border-t border-white/5 pt-4">
+              <p class="text-xs tracking-widest text-zinc-400 mb-2">ITEMS</p>
+              ${(order.items || []).map(item => `
+                <p class="text-xs text-white mb-1">${item.productName || item.name} × ${item.quantity}</p>
+              `).join('')}
+            </div>
+            <div class="border-t border-white/5 pt-4 mt-4 flex justify-between">
+              <span class="text-xs text-zinc-400">Total:</span>
+              <span class="text-xs font-light">₹${order.totalAmount || 0}</span>
+            </div>
+          </div>
+        `).join('');
+      } catch (e) { console.log('Orders load error', e); }
+    }
+
+    // Load wishlist
+    async function loadWishlist() {
+      try {
+        const wl = await TorveAuth.getWishlist();
+        const container = document.getElementById('wishlistContainer');
+        const emptyState = document.getElementById('wishlistEmpty');
+
+        if (!wl || wl.length === 0) {
+          container.innerHTML = '';
+          container.classList.add('hidden');
+          emptyState.classList.remove('hidden');
+          return;
+        }
+
+        emptyState.classList.add('hidden');
+        container.classList.remove('hidden');
+        container.innerHTML = wl.map(item => `
+                <a href="product-${item.productId}.html" data-product-id="${item.productId}" class="block group relative bg-zinc-900/40 border border-white/5 rounded overflow-hidden hover:border-white/20 transition">
+                    <div class="aspect-[4/5] bg-zinc-900 w-full overflow-hidden relative">
+                        <img src="${item.image || 'ChatGPT Image May 25, 2026, 09_49_19 PM.png'}" class="w-full h-full object-cover transition duration-700 group-hover:scale-105" />
+                        <!-- Red heart icon for wishlist page -->
+                        <button class="absolute top-3 right-3 p-2 bg-black/40 backdrop-blur rounded-full text-red-600 border border-red-600/30" onclick="event.preventDefault(); removeWishlist('${item.productId}', this)">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                        </button>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="text-[10px] md:text-xs tracking-widest uppercase mb-1">${item.name}</h3>
+                        <p class="text-xs text-zinc-400">₹${item.price}</p>
+                    </div>
+                </a>
+            `).join('');
+      } catch (e) {
+        console.log('Wishlist load error', e);
+        const container = document.getElementById('wishlistContainer');
+        const emptyState = document.getElementById('wishlistEmpty');
+        if (container) {
+          container.innerHTML = '';
+          container.classList.add('hidden');
+        }
+        if (emptyState) emptyState.classList.remove('hidden');
+      }
+    }
+
+    // Global remove function for wishlist UI
+    window.removeWishlist = async function (productId, btnEl) {
+      // Optimistic UI: remove card immediately for a snappy luxury feel.
+      const card = btnEl?.closest?.('a[data-product-id]');
+      const container = document.getElementById('wishlistContainer');
+      const emptyState = document.getElementById('wishlistEmpty');
+      if (card) card.remove();
+
+      try {
+        await TorveAuth.toggleWishlist(productId);
+      } finally {
+        // If we optimistically removed the last card, show empty state instantly.
+        const remaining = container ? container.querySelectorAll('a[data-product-id]').length : 0;
+        if (remaining === 0) {
+          if (container) container.classList.add('hidden');
+          if (emptyState) emptyState.classList.remove('hidden');
+        }
+      }
+    }
+
+    // Save profile logic
+    async function saveProfile() {
+      const name = document.getElementById('profName').value.trim();
+      const phone = document.getElementById('profPhone').value.trim();
+      const res = await fetch('/api/auth/profile', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + TorveAuth.getToken() },
+        body: JSON.stringify({ name, phone })
+      });
+      const data = await res.json();
+      if (data.user) {
+        TorveAuth.setUser({ id: data.user._id, name: data.user.name, email: data.user.email });
+        alert('Profile saved!');
+        loadProfile();
+      }
+    }
+
+    // Tab switcher logic
+    function switchTab(tabId, btnElement) {
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.acc-tab').forEach(t => t.classList.remove('active'));
+
+      const targetTab = document.getElementById('tab-' + tabId);
+      if (targetTab) targetTab.classList.add('active');
+
+      if (btnElement) {
+        btnElement.classList.add('active');
+      } else {
+        const btn = document.querySelector(`.acc-tab[data-tab="${tabId}"]`);
+        if (btn) btn.classList.add('active');
+      }
+
+      // Update URL hash without scrolling
+      history.replaceState(null, null, '#' + tabId);
+
+      // Ensure wishlist never appears blank when switching tabs
+      if (tabId === 'wishlist') {
+        loadWishlist();
+      }
+    }
+
+    // Hash routing
+    function checkHash() {
+      const hash = window.location.hash.replace('#', '');
+      if (['profile', 'orders', 'wishlist', 'addresses', 'notifications'].includes(hash)) {
+        switchTab(hash);
+      } else {
+        switchTab('profile'); // default
+      }
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      loadProfile();
+      loadWishlist();
+      loadOrders();
+      checkHash();
+    });
+
+    // Listen for hash changes if user navigates while on the same page
+    window.addEventListener('hashchange', checkHash);
+
+  </script>
+</body>
+
+</html>

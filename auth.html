@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TORVÉ MAISON — Account</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    html,
+    body {
+      background: black;
+      overflow-x: hidden;
+      font-family: Arial, sans-serif;
+      width: 100%;
+      max-width: 100%;
+      position: relative;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      cursor: default;
+    }
+
+    a,
+    button {
+      cursor: pointer;
+    }
+
+    input {
+      user-select: text;
+      cursor: text;
+    }
+
+    .auth-input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #fff;
+      padding: 14px 16px;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      outline: none;
+      transition: border-color 0.3s;
+      border-radius: 4px;
+    }
+
+    .auth-input:focus {
+      border-color: rgba(212, 175, 55, 0.5);
+    }
+
+    .auth-input::placeholder {
+      color: #555;
+      letter-spacing: 0.1em;
+    }
+
+    .auth-btn {
+      width: 100%;
+      background: #fff;
+      color: #000;
+      padding: 14px;
+      font-size: 12px;
+      letter-spacing: 0.25em;
+      font-weight: 500;
+      border: none;
+      transition: all 0.3s;
+      text-transform: uppercase;
+      border-radius: 4px;
+    }
+
+    .auth-btn:hover {
+      background: #D4AF37;
+      color: #000;
+    }
+
+    .auth-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .auth-btn.outline {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #fff;
+    }
+
+    .auth-btn.outline:hover {
+      border-color: #D4AF37;
+      color: #D4AF37;
+    }
+
+    .auth-link {
+      color: #888;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      transition: color 0.3s;
+      text-decoration: none;
+    }
+
+    .auth-link:hover {
+      color: #D4AF37;
+    }
+
+    .view {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    .otp-box {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .otp-digit {
+      width: 48px;
+      height: 56px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #D4AF37;
+      font-size: 22px;
+      letter-spacing: 0.1em;
+      outline: none;
+      border-radius: 4px;
+      transition: border-color 0.3s;
+    }
+
+    .otp-digit:focus {
+      border-color: rgba(212, 175, 55, 0.5);
+    }
+
+    .toast-msg {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.95);
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      color: #D4AF37;
+      padding: 12px 28px;
+      border-radius: 8px;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      z-index: 1000;
+      animation: fadeSlide 0.4s ease;
+    }
+
+    .toast-msg.error {
+      border-color: rgba(255, 80, 80, 0.5);
+      color: #ff5050;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(-16px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+    }
+
+    .pwd-toggle {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #555;
+      cursor: pointer;
+    }
+
+    .pwd-toggle:hover {
+      color: #999;
+    }
+  </style>
+</head>
+
+<body class="bg-black text-white min-h-screen flex flex-col">
+
+  <!-- Minimal Header -->
+  <header class="w-full border-b border-yellow-900/30 backdrop-blur-md bg-slate-800/20">
+    <nav class="flex items-center justify-between px-4 md:px-8 py-3 md:py-4">
+      <a href="tor.html" class="flex items-center gap-3 hover:opacity-80 transition-opacity">
+        <img src="./increase_more_the_size_of_202605251910.jpeg" alt="Logo"
+          class="w-9 h-9 md:w-14 md:h-14 object-cover rounded-full border border-white/20 shadow-2xl" />
+        <div>
+          <h1 class="text-xs md:text-xl tracking-[0.15em] md:tracking-[0.4em] font-light">TORVÉ MAISON</h1>
+          <p class="text-[5px] md:text-[10px] tracking-[0.15em] md:tracking-[0.5em] text-zinc-500 uppercase mt-0.5">
+            Luxury Fashion House</p>
+        </div>
+      </a>
+      <a href="tor.html" class="text-zinc-400 hover:text-white transition text-xs tracking-widest">← BACK TO STORE</a>
+    </nav>
+  </header>
+
+  <!-- Auth Container -->
+  <main class="flex-1 flex items-center justify-center px-4 py-12 md:py-20">
+    <div class="w-full max-w-sm">
+
+      <!-- LOGIN VIEW -->
+      <div id="loginView" class="view active">
+        <div class="text-center mb-4">
+          <p class="text-[9px] md:text-[10px] tracking-[0.4em] text-zinc-500 uppercase mb-2">Welcome Back</p>
+          <h2 class="text-xl md:text-2xl font-light tracking-[0.2em]">SIGN IN</h2>
+        </div>
+        <input id="loginEmail" type="email" class="auth-input" placeholder="EMAIL ADDRESS" />
+        <div class="relative">
+          <input id="loginPassword" type="password" class="auth-input" placeholder="PASSWORD" />
+          <span class="pwd-toggle" onclick="togglePwd('loginPassword',this)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </span>
+        </div>
+        <button id="loginBtn" class="auth-btn" onclick="handleLogin()">SIGN IN</button>
+        <div class="flex items-center justify-between">
+          <a class="auth-link" href="#" onclick="showView('forgotView')">Forgot Password?</a>
+          <a class="auth-link" href="#" onclick="showView('signupView')">Create Account</a>
+        </div>
+      </div>
+
+      <!-- SIGNUP VIEW -->
+      <div id="signupView" class="view">
+        <div class="text-center mb-4">
+          <p class="text-[9px] md:text-[10px] tracking-[0.4em] text-zinc-500 uppercase mb-2">Join Us</p>
+          <h2 class="text-xl md:text-2xl font-light tracking-[0.2em]">CREATE ACCOUNT</h2>
+        </div>
+        <input id="signupName" type="text" class="auth-input" placeholder="FULL NAME" />
+        <input id="signupEmail" type="email" class="auth-input" placeholder="EMAIL ADDRESS" />
+        <div class="relative">
+          <input id="signupPassword" type="password" class="auth-input" placeholder="PASSWORD (MIN 6 CHARACTERS)" />
+          <span class="pwd-toggle" onclick="togglePwd('signupPassword',this)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </span>
+        </div>
+        <button class="auth-btn" onclick="handleSignup()">CREATE ACCOUNT</button>
+        <div class="text-center">
+          <a class="auth-link" href="#" onclick="showView('loginView')">Already have an account? Sign In</a>
+        </div>
+      </div>
+
+      <!-- FORGOT PASSWORD VIEW -->
+      <div id="forgotView" class="view">
+        <div class="text-center mb-4">
+          <p class="text-[9px] md:text-[10px] tracking-[0.4em] text-zinc-500 uppercase mb-2">Account Recovery</p>
+          <h2 class="text-xl md:text-2xl font-light tracking-[0.2em]">FORGOT PASSWORD</h2>
+        </div>
+        <p class="text-zinc-500 text-xs text-center leading-relaxed tracking-wide">Enter your email and we'll send a
+          6-digit verification code.</p>
+        <input id="forgotEmail" type="email" class="auth-input" placeholder="EMAIL ADDRESS" />
+        <button class="auth-btn" onclick="handleForgot()">SEND CODE</button>
+        <div class="text-center">
+          <a class="auth-link" href="#" onclick="showView('loginView')">← Back to Sign In</a>
+        </div>
+      </div>
+
+      <!-- OTP VERIFICATION VIEW -->
+      <div id="otpView" class="view">
+        <div class="text-center mb-4">
+          <p class="text-[9px] md:text-[10px] tracking-[0.4em] text-zinc-500 uppercase mb-2">Verification</p>
+          <h2 class="text-xl md:text-2xl font-light tracking-[0.2em]">ENTER CODE</h2>
+        </div>
+        <p class="text-zinc-500 text-xs text-center leading-relaxed tracking-wide">We sent a 6-digit code to <span
+            id="otpEmailDisplay" class="text-zinc-300"></span></p>
+        <div class="otp-box">
+          <input class="otp-digit" maxlength="1" data-otp="0" oninput="otpNext(this,0)" onkeydown="otpBack(event,0)" />
+          <input class="otp-digit" maxlength="1" data-otp="1" oninput="otpNext(this,1)" onkeydown="otpBack(event,1)" />
+          <input class="otp-digit" maxlength="1" data-otp="2" oninput="otpNext(this,2)" onkeydown="otpBack(event,2)" />
+          <input class="otp-digit" maxlength="1" data-otp="3" oninput="otpNext(this,3)" onkeydown="otpBack(event,3)" />
+          <input class="otp-digit" maxlength="1" data-otp="4" oninput="otpNext(this,4)" onkeydown="otpBack(event,4)" />
+          <input class="otp-digit" maxlength="1" data-otp="5" oninput="otpNext(this,5)" onkeydown="otpBack(event,5)" />
+        </div>
+        <button class="auth-btn" onclick="handleVerifyOtp()">VERIFY CODE</button>
+        <div class="text-center">
+          <a class="auth-link" href="#" onclick="handleForgot()">Resend Code</a>
+        </div>
+      </div>
+
+      <!-- RESET PASSWORD VIEW -->
+      <div id="resetView" class="view">
+        <div class="text-center mb-4">
+          <p class="text-[9px] md:text-[10px] tracking-[0.4em] text-zinc-500 uppercase mb-2">Security</p>
+          <h2 class="text-xl md:text-2xl font-light tracking-[0.2em]">NEW PASSWORD</h2>
+        </div>
+        <div class="relative">
+          <input id="resetPassword" type="password" class="auth-input" placeholder="NEW PASSWORD" />
+          <span class="pwd-toggle" onclick="togglePwd('resetPassword',this)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </span>
+        </div>
+        <div class="relative">
+          <input id="resetConfirm" type="password" class="auth-input" placeholder="CONFIRM PASSWORD" />
+          <span class="pwd-toggle" onclick="togglePwd('resetConfirm',this)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </span>
+        </div>
+        <button class="auth-btn" onclick="handleReset()">RESET PASSWORD</button>
+      </div>
+
+      <!-- SUCCESS VIEW -->
+      <div id="successView" class="view">
+        <div class="text-center py-8">
+          <div class="w-16 h-16 mx-auto mb-6 rounded-full border border-green-500/30 flex items-center justify-center">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="1.5">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </div>
+          <h2 class="text-xl font-light tracking-[0.2em] mb-3" id="successTitle">PASSWORD RESET</h2>
+          <p class="text-zinc-500 text-xs tracking-wide mb-8" id="successMsg">Your password has been updated
+            successfully.</p>
+          <button class="auth-btn" onclick="showView('loginView')">SIGN IN</button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-white/5 py-6 text-center">
+    <p class="text-[9px] tracking-[0.3em] text-zinc-600 uppercase">© 2026 Torvé Maison. All Rights Reserved.</p>
+  </footer>
+
+  <script src="auth-client.js"></script>
+  <script>
+    let resetTokenStore = '';
+    let forgotEmailStore = '';
+
+    // Redirect if already logged in
+    if (TorveAuth.isLoggedIn()) {
+      const pending = TorveAuth.getPendingAction();
+      if (!pending) window.location.href = 'account.html';
+    }
+
+    function showView(id) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function toast(msg, isError) {
+      const el = document.createElement('div');
+      el.className = 'toast-msg' + (isError ? ' error' : '');
+      el.textContent = msg;
+      document.body.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.4s'; setTimeout(() => el.remove(), 400); }, 2500);
+    }
+
+    function togglePwd(inputId, el) {
+      const inp = document.getElementById(inputId);
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    function otpNext(el, idx) {
+      if (el.value && idx < 5) document.querySelector(`[data-otp="${idx + 1}"]`).focus();
+    }
+    function otpBack(e, idx) {
+      if (e.key === 'Backspace' && !e.target.value && idx > 0) document.querySelector(`[data-otp="${idx - 1}"]`).focus();
+    }
+
+    function getOtpValue() {
+      let otp = '';
+      document.querySelectorAll('.otp-digit').forEach(d => otp += d.value);
+      return otp;
+    }
+
+    function handlePostLogin() {
+      const pending = TorveAuth.getPendingAction();
+      if (pending) {
+        TorveAuth.clearPendingAction();
+        if (pending.returnUrl) { window.location.href = pending.returnUrl; return; }
+      }
+      window.location.href = 'tor.html';
+    }
+
+    async function handleLogin() {
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      if (!email || !password) return toast('Please fill in all fields', true);
+
+      const btn = document.getElementById('loginBtn');
+      btn.disabled = true; btn.textContent = 'SIGNING IN...';
+
+      const res = await TorveAuth.login(email, password);
+      btn.disabled = false; btn.textContent = 'SIGN IN';
+
+      if (res.token) {
+        TorveAuth.setToken(res.token);
+        TorveAuth.setUser(res.user);
+        toast('Welcome back, ' + res.user.name);
+        setTimeout(handlePostLogin, 800);
+      } else {
+        toast(res.message || 'Login failed', true);
+      }
+    }
+
+    async function handleSignup() {
+      const name = document.getElementById('signupName').value.trim();
+      const email = document.getElementById('signupEmail').value.trim();
+      const password = document.getElementById('signupPassword').value;
+      if (!name || !email || !password) return toast('Please fill in all fields', true);
+      if (password.length < 6) return toast('Password must be at least 6 characters', true);
+
+      const res = await TorveAuth.signup(name, email, password);
+      if (res.token) {
+        TorveAuth.setToken(res.token);
+        TorveAuth.setUser(res.user);
+        toast('Account created! Welcome, ' + res.user.name);
+        setTimeout(handlePostLogin, 800);
+      } else {
+        toast(res.message || 'Signup failed', true);
+      }
+    }
+
+    async function handleForgot() {
+      const email = document.getElementById('forgotEmail').value.trim();
+      if (!email) return toast('Please enter your email', true);
+      forgotEmailStore = email;
+
+      const res = await TorveAuth.forgotPassword(email);
+      if (res.message && !res.message.toLowerCase().includes('fail') && !res.message.toLowerCase().includes('no account')) {
+        document.getElementById('otpEmailDisplay').textContent = email;
+        showView('otpView');
+        document.querySelector('[data-otp="0"]').focus();
+        toast('Code sent to your email');
+      } else {
+        toast(res.message || 'Failed to send code', true);
+      }
+    }
+
+    async function handleVerifyOtp() {
+      const otp = getOtpValue();
+      if (otp.length !== 6) return toast('Please enter the full 6-digit code', true);
+
+      const res = await TorveAuth.verifyOtp(forgotEmailStore, otp);
+      if (res.resetToken) {
+        resetTokenStore = res.resetToken;
+        showView('resetView');
+        toast('Code verified');
+      } else {
+        toast(res.message || 'Invalid code', true);
+      }
+    }
+
+    async function handleReset() {
+      const pw = document.getElementById('resetPassword').value;
+      const cf = document.getElementById('resetConfirm').value;
+      if (!pw || !cf) return toast('Please fill in both fields', true);
+      if (pw !== cf) return toast('Passwords do not match', true);
+      if (pw.length < 6) return toast('Password must be at least 6 characters', true);
+
+      const res = await TorveAuth.resetPassword(resetTokenStore, pw);
+      if (res.message && res.message.toLowerCase().includes('success')) {
+        document.getElementById('successTitle').textContent = 'PASSWORD RESET';
+        document.getElementById('successMsg').textContent = 'Your password has been updated successfully.';
+        showView('successView');
+      } else {
+        toast(res.message || 'Reset failed', true);
+      }
+    }
+
+    // Allow Enter key submission
+    document.querySelectorAll('.auth-input').forEach(inp => {
+      inp.addEventListener('keydown', e => {
+        if (e.key !== 'Enter') return;
+        const view = inp.closest('.view');
+        if (view.id === 'loginView') handleLogin();
+        else if (view.id === 'signupView') handleSignup();
+        else if (view.id === 'forgotView') handleForgot();
+        else if (view.id === 'resetView') handleReset();
+      });
+    });
+  </script>
+</body>
+
+</html>

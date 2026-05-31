@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+server/node_modules/
+
+# Environment variables
+.env
+server/.env
+
+# Editor/IDE files
+.cursor/
+.vscode/
+
+# Operating system files
+.DS_Store
+Thumbs.db
